@@ -2,6 +2,7 @@ package com.CollegeHub.notification.controller;
 
 import com.CollegeHub.admin.repository.UserRepository;
 import com.CollegeHub.exception.ResourceNotFoundException;
+import com.CollegeHub.notification.dto.response.NotificationAttachmentDownloadResponse;
 import com.CollegeHub.notification.dto.response.NotificationRecipientResponse;
 import com.CollegeHub.notification.dto.response.UnreadCountResponse;
 import com.CollegeHub.notification.service.UserNotificationService;
@@ -10,11 +11,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 @RestController
@@ -102,4 +107,36 @@ public class UserNotificationController {
                 )
         );
     }
+
+
+    @GetMapping("/attachments/{attachmentId}/download")
+    public ResponseEntity<byte[]> downloadAttachment(
+            @PathVariable Long attachmentId,
+            Authentication authentication
+    ) {
+        Long userId = getAuthenticatedUserId(authentication);
+
+        NotificationAttachmentDownloadResponse response =
+                userNotificationService.downloadMyAttachment(
+                        attachmentId,
+                        userId
+                );
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(
+                        response.getContentType()
+                ))
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment()
+                                .filename(
+                                        response.getFileName(),
+                                        StandardCharsets.UTF_8
+                                )
+                                .build()
+                                .toString()
+                )
+                .body(response.getFileContent());
+    }
+
 }

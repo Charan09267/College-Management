@@ -1,5 +1,6 @@
 package com.CollegeHub.notification.service;
 
+import com.CollegeHub.notification.dto.response.NotificationAttachmentDownloadResponse;
 import com.CollegeHub.notification.dto.response.NotificationRecipientResponse;
 import com.CollegeHub.notification.dto.response.UnreadCountResponse;
 import org.springframework.data.domain.Page;
@@ -49,6 +50,11 @@ public interface UserNotificationService {
 
     NotificationRecipientResponse getMyNotification(
             Long notificationId,
+            Long userId
+    );
+
+    NotificationAttachmentDownloadResponse downloadMyAttachment(
+            Long attachmentId,
             Long userId
     );
 }

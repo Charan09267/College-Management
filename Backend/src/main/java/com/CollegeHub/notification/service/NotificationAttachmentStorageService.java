@@ -2,6 +2,8 @@ package com.CollegeHub.notification.service;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.InputStream;
+
 /**
  * Defines operations for storing and deleting notification attachments
  * in external file storage such as AWS S3.
@@ -22,4 +24,7 @@ public interface NotificationAttachmentStorageService {
      * @param objectKey unique storage key of the attachment
      */
     void deleteFile(String objectKey);
+
+    InputStream downloadFile(String objectKey);
+
 }

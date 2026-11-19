@@ -10,6 +10,7 @@ import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.IOException;
@@ -121,4 +122,32 @@ public class S3NotificationAttachmentStorageService
                 ? extension
                 : "";
     }
+
+
+    @Override
+    public InputStream downloadFile(String objectKey) {
+
+        if (objectKey == null || !objectKey.startsWith(FOLDER)) {
+            throw new IllegalArgumentException(
+                    "Invalid notification attachment reference"
+            );
+        }
+
+        GetObjectRequest request = GetObjectRequest.builder()
+                .bucket(bucketName)
+                .key(objectKey)
+                .build();
+
+        try {
+            return s3Client.getObject(request);
+
+        } catch (SdkException exception) {
+            throw new IllegalStateException(
+                    "Failed to download notification attachment from S3",
+                    exception
+            );
+        }
+    }
+
+
 }
