@@ -57,6 +57,7 @@ const AppRoutes = () => {
             path="/student/recordings"
             element={<StudentRecordings />}
         />
+        <Route path="profile" element={<StudentProfile />} />
         <Route
     path="announcements/:notificationId"
     element={<StudentAnnouncementDetails />}
