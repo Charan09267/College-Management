@@ -91,6 +91,21 @@ public class UserNotificationServiceImpl
         );
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public NotificationRecipientResponse getMyNotification(
+            Long notificationId,
+            Long userId
+    ) {
+        NotificationRecipient recipient = recipientRepository
+                .findByNotificationIdAndUserId(notificationId, userId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Notification not found in your inbox"
+                ));
+
+        return mapToResponse(recipient);
+    }
+
     private NotificationRecipientResponse mapToResponse(
             NotificationRecipient recipient
     ) {

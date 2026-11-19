@@ -87,4 +87,19 @@ public class UserNotificationController {
                 )
                 .getId();
     }
+
+    @GetMapping("/{notificationId}")
+    public ResponseEntity<NotificationRecipientResponse> getMyNotification(
+            @PathVariable Long notificationId,
+            Authentication authentication
+    ) {
+        Long userId = getAuthenticatedUserId(authentication);
+
+        return ResponseEntity.ok(
+                userNotificationService.getMyNotification(
+                        notificationId,
+                        userId
+                )
+        );
+    }
 }

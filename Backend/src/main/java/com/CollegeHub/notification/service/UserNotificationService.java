@@ -46,4 +46,9 @@ public interface UserNotificationService {
      * @return number of notifications updated
      */
     int markAllAsRead(Long userId);
+
+    NotificationRecipientResponse getMyNotification(
+            Long notificationId,
+            Long userId
+    );
 }
