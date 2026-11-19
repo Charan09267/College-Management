@@ -104,6 +104,7 @@ const StudentAnnouncements = () => {
                     <h1 className="text-2xl font-bold text-slate-800">
                         Announcements
                     </h1>
+
                     <p className="text-gray-500 mt-1">
                         Stay updated with college announcements.
                     </p>
@@ -130,8 +131,8 @@ const StudentAnnouncements = () => {
                             {item === "ALL"
                                 ? "All"
                                 : item === "URGENT"
-                                  ? "URGENT"
-                                  : "Regular"}
+                                    ? "URGENT"
+                                    : "Regular"}
                         </button>
                     ))}
                 </div>
@@ -161,6 +162,7 @@ const StudentAnnouncements = () => {
                         size={36}
                         className="mx-auto mb-3 text-gray-400"
                     />
+
                     <p className="text-gray-500">
                         No announcements available.
                     </p>
@@ -200,7 +202,7 @@ const StudentAnnouncements = () => {
                                             </h2>
 
                                             <p className="text-sm text-gray-500 mt-1">
-                                                {notification.category} ·
+                                                {notification.category} ·{" "}
                                                 {notification.createdByName}
                                             </p>
                                         </div>
@@ -217,36 +219,37 @@ const StudentAnnouncements = () => {
                                     {notification.message}
                                 </p>
 
-                                
-<div className="flex flex-wrap justify-between items-center gap-3 mt-5 pt-4 border-t">
-    <span className="text-xs text-gray-500">
-        {notification.publishedAt
-            ? new Date(notification.publishedAt).toLocaleString()
-            : ""}
-    </span>
+                                <div className="flex flex-wrap justify-between items-center gap-3 mt-5 pt-4 border-t">
+                                    <span className="text-xs text-gray-500">
+                                        {notification.publishedAt
+                                            ? new Date(
+                                                notification.publishedAt
+                                            ).toLocaleString()
+                                            : ""}
+                                    </span>
 
-    <div className="flex items-center gap-4">
-        <Link
-            to={`/student/announcements/${notification.notificationId}`}
-            state={{ notification }}
-            className="text-sm font-medium text-blue-600 hover:text-blue-800"
-        >
-            View Details
-        </Link>
+                                    <div className="flex items-center gap-4">
+                                        <Link
+                                            to={`/student/announcements/${notification.notificationId}`}
+                                            className="text-sm font-medium text-blue-600 hover:text-blue-800"
+                                        >
+                                            View Details
+                                        </Link>
 
-        {!notification.read && (
-            <button
-                onClick={() =>
-                    handleMarkAsRead(notification.notificationId)
-                }
-                className="text-sm text-blue-600 hover:text-blue-800"
-            >
-                Mark as read
-            </button>
-        )}
-    </div>
-</div>
-
+                                        {!notification.read && (
+                                            <button
+                                                onClick={() =>
+                                                    handleMarkAsRead(
+                                                        notification.notificationId
+                                                    )
+                                                }
+                                                className="text-sm text-blue-600 hover:text-blue-800"
+                                            >
+                                                Mark as read
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
                             </article>
                         );
                     })}

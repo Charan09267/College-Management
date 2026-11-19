@@ -77,3 +77,10 @@ export const createTeacherNotification = async (request, attachments = []) => {
 
     return response.data;
 };
+
+export const getNotificationById = async (notificationId) => {
+    const response = await api.get(
+        `/api/v1/notifications/${notificationId}`
+    );
+    return response.data;
+};

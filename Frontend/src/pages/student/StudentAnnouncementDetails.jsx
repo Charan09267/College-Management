@@ -1,116 +1,126 @@
 
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, Megaphone, Paperclip } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, Bell, Paperclip } from "lucide-react";
+import { getNotificationById } from "../../features/notifications/notificationService";
 
 const StudentAnnouncementDetails = () => {
-    const { state } = useLocation();
+    const { notificationId } = useParams();
     const navigate = useNavigate();
 
-    const notification = state?.notification;
+    const [notification, setNotification] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    if (!notification) {
+    useEffect(() => {
+        const fetchNotification = async () => {
+            try {
+                setLoading(true);
+                setError("");
+
+                const data = await getNotificationById(notificationId);
+                setNotification(data);
+            } catch (err) {
+                setError(
+                    err.response?.data?.message ||
+                    "Unable to load announcement."
+                );
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchNotification();
+    }, [notificationId]);
+
+    if (loading) {
+        return <div className="p-6">Loading announcement...</div>;
+    }
+
+    if (error || !notification) {
         return (
-            <div className="rounded-xl bg-white p-8 text-center shadow-sm">
-                <p className="text-gray-600">
-                    Announcement details are unavailable.
+            <div className="p-6">
+                <p className="text-red-600">
+                    {error || "Announcement not found."}
                 </p>
-                <Link
-                    to="/student/announcements"
-                    className="mt-4 inline-block text-blue-600 hover:underline"
+                <button
+                    onClick={() => navigate("/student/announcements")}
+                    className="mt-4 text-blue-600"
                 >
                     Back to announcements
-                </Link>
+                </button>
             </div>
         );
     }
 
-    const urgent = notification.priority === "URGENT";
-
     return (
-        <div className="max-w-4xl space-y-6">
+        <div className="max-w-4xl mx-auto p-6">
             <button
                 onClick={() => navigate("/student/announcements")}
-                className="flex items-center gap-2 text-sm text-gray-600 hover:text-blue-600"
+                className="flex items-center gap-2 mb-6 text-gray-600 hover:text-blue-600"
             >
-                <ArrowLeft size={17} />
+                <ArrowLeft size={18} />
                 Back to announcements
             </button>
 
-            <article className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-                <div className="flex items-start gap-3">
-                    <div className={`rounded-lg p-3 ${
-                        urgent ? "bg-red-50" : "bg-blue-50"
-                    }`}>
-                        <Megaphone
-                            size={22}
-                            className={urgent ? "text-red-600" : "text-blue-600"}
-                        />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap gap-2">
-                            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs text-blue-700">
-                                {notification.category}
-                            </span>
-
-                            <span className={`rounded-full px-3 py-1 text-xs ${
-                                urgent
-                                    ? "bg-red-50 text-red-700"
-                                    : "bg-gray-100 text-gray-700"
-                            }`}>
-                                {notification.priority}
-                            </span>
-
-                            <span className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700">
-                                {notification.read ? "Read" : "Unread"}
-                            </span>
-                        </div>
-
-                        <h1 className="mt-4 text-2xl font-bold text-slate-800">
-                            {notification.title}
-                        </h1>
-
-                        <p className="mt-2 text-sm text-gray-500">
-                            Published by {notification.createdByName}
-                        </p>
-
-                        <p className="mt-1 text-xs text-gray-400">
-                            {notification.publishedAt
-                                ? new Date(notification.publishedAt).toLocaleString()
-                                : "Publication date unavailable"}
-                        </p>
-                    </div>
+            <div className="bg-white rounded-xl shadow-sm border p-6">
+                <div className="flex items-center gap-2 mb-4 text-blue-600">
+                    <Bell size={20} />
+                    <span className="font-medium">
+                        {notification.category}
+                    </span>
                 </div>
 
-                <div className="my-6 border-t border-gray-100" />
+                <div className="flex flex-wrap gap-2 mb-4">
+                    <span className={`px-3 py-1 rounded-full text-sm ${
+                        notification.priority === "URGENT"
+                            ? "bg-red-100 text-red-700"
+                            : "bg-gray-100 text-gray-700"
+                    }`}>
+                        {notification.priority}
+                    </span>
 
-                <div className="whitespace-pre-wrap leading-7 text-gray-700">
-                    {notification.message}
+                    <span className="px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-700">
+                        {notification.isRead ? "Read" : "Unread"}
+                    </span>
+                </div>
+
+                <h1 className="text-2xl font-bold text-gray-900 mb-3">
+                    {notification.title}
+                </h1>
+
+                <div className="text-sm text-gray-500 mb-6">
+                    <p>Published by: {notification.createdByName}</p>
+                    <p>
+                        {notification.publishedAt
+                            ? new Date(notification.publishedAt).toLocaleString()
+                            : "Publication date unavailable"}
+                    </p>
+                </div>
+
+                <div className="border-t pt-6">
+                    <p className="text-gray-700 whitespace-pre-wrap leading-7">
+                        {notification.message}
+                    </p>
                 </div>
 
                 {notification.attachments?.length > 0 && (
-                    <div className="mt-8 border-t border-gray-100 pt-5">
-                        <h2 className="mb-4 flex items-center gap-2 font-semibold text-gray-800">
-                            <Paperclip size={18} />
-                            Attachments
-                        </h2>
+                    <div className="border-t mt-6 pt-6">
+                        <h2 className="font-semibold mb-4">Attachments</h2>
 
                         <div className="space-y-3">
                             {notification.attachments.map((attachment) => (
                                 <div
                                     key={attachment.id}
-                                    className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 p-4"
+                                    className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg"
                                 >
-                                    <div className="min-w-0">
-                                        <p className="truncate text-sm font-medium text-gray-800">
+                                    <Paperclip size={18} />
+                                    <div>
+                                        <p className="font-medium text-gray-800">
                                             {attachment.fileName}
                                         </p>
-
-                                        <p className="mt-1 text-xs text-gray-500">
-                                            {attachment.contentType} ·{" "}
-                                            {attachment.fileSize != null
-                                                ? `${(attachment.fileSize / 1024).toFixed(1)} KB`
-                                                : "Size unavailable"}
+                                        <p className="text-sm text-gray-500">
+                                            {attachment.contentType}
                                         </p>
                                     </div>
                                 </div>
@@ -118,7 +128,7 @@ const StudentAnnouncementDetails = () => {
                         </div>
                     </div>
                 )}
-            </article>
+            </div>
         </div>
     );
 };
