@@ -84,3 +84,14 @@ export const getNotificationById = async (notificationId) => {
     );
     return response.data;
 };
+
+export const downloadNotificationAttachment = async (attachmentId) => {
+    const response = await api.get(
+        `/api/v1/notifications/attachments/${attachmentId}/download`,
+        {
+            responseType: "blob",
+        }
+    );
+
+    return response.data;
+};
