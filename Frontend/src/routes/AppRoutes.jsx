@@ -31,6 +31,7 @@ import Login from "../pages/auth/Login";
 import StudentDashboard from "../pages/student/StudentDashboard";
 
 import AdminCreateAnnouncement from "../pages/admin/CreateAnnouncement";
+import CreateUser from "../pages/admin/CreateUser";
 
 import EditAnnouncement from "../pages/teacher/EditAnnouncement";
 import StudentProfile from "../pages/student/StudentProfile";
@@ -112,6 +113,7 @@ const AppRoutes = () => {
                             path="/admin/dashboard"
                             element={<AdminDashboard />}
                         />
+                        <Route path="users/create" element={<CreateUser />} />
                         <Route
     path="announcements/:notificationId/edit"
     element={<AdminEditAnnouncement />}

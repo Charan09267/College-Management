@@ -32,12 +32,9 @@ const navigation = {
     ADMIN: [
     { name: "Dashboard", path: "dashboard", icon: LayoutDashboard },
     { name: "Users", path: "users", icon: UserCircle },
+    { name: "Create User", path: "users/create", icon: UserPlus },
     { name: "Announcements", path: "announcements", icon: Megaphone },
-    {
-        name: "Create Announcement",
-        path: "announcements/create",
-        icon: Megaphone,
-    },
+    { name: "Create Announcement", path: "announcements/create", icon: Megaphone },
 ],
 };
 
