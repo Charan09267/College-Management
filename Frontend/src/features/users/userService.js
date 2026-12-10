@@ -19,3 +19,7 @@ export const createTeacherProfile = async (request) => {
     const response = await api.post("/api/v1/admin/users/teacher", request);
     return response.data;
 };
+export const getStudentUserById = async (id) => {
+    const response = await api.get(`/api/v1/admin/users/student/${id}`);
+    return response.data;
+};

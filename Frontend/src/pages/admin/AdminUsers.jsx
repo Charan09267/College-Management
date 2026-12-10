@@ -1,8 +1,12 @@
+
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Users, RefreshCw } from "lucide-react";
 import { getAllUsers } from "../../features/users/userService";
 
 const AdminUsers = () => {
+    const navigate = useNavigate();
+
     const [users, setUsers] = useState([]);
     const [filter, setFilter] = useState("ALL");
     const [loading, setLoading] = useState(true);
@@ -12,6 +16,7 @@ const AdminUsers = () => {
         try {
             setLoading(true);
             setError("");
+
             const data = await getAllUsers();
             setUsers(data);
         } catch (err) {
@@ -33,6 +38,7 @@ const AdminUsers = () => {
 
     return (
         <div className="space-y-6">
+            {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-800">
@@ -53,6 +59,7 @@ const AdminUsers = () => {
                 </button>
             </div>
 
+            {/* User Statistics */}
             <div className="grid gap-4 sm:grid-cols-3">
                 {["STUDENT", "TEACHER", "ADMIN"].map((role) => (
                     <div
@@ -60,9 +67,12 @@ const AdminUsers = () => {
                         className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
                     >
                         <div className="flex items-center justify-between">
-                            <p className="text-sm text-gray-500">{role}s</p>
+                            <p className="text-sm text-gray-500">
+                                {role}s
+                            </p>
                             <Users className="text-blue-600" size={20} />
                         </div>
+
                         <p className="mt-2 text-2xl font-bold text-gray-800">
                             {users.filter((user) => user.role === role).length}
                         </p>
@@ -70,6 +80,7 @@ const AdminUsers = () => {
                 ))}
             </div>
 
+            {/* Registered Users */}
             <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                     <h2 className="font-semibold text-gray-800">
@@ -95,6 +106,7 @@ const AdminUsers = () => {
                 ) : error ? (
                     <div className="py-8 text-center">
                         <p className="text-red-600">{error}</p>
+
                         <button
                             onClick={fetchUsers}
                             className="mt-3 text-sm font-medium text-blue-600"
@@ -115,6 +127,7 @@ const AdminUsers = () => {
                                     <th className="px-4 py-3">Email</th>
                                     <th className="px-4 py-3">Role</th>
                                     <th className="px-4 py-3">Created At</th>
+                                    <th className="px-4 py-3">Action</th>
                                 </tr>
                             </thead>
 
@@ -124,19 +137,41 @@ const AdminUsers = () => {
                                         key={user.id}
                                         className="border-b last:border-0 hover:bg-gray-50"
                                     >
-                                        <td className="px-4 py-4">{user.id}</td>
+                                        <td className="px-4 py-4">
+                                            {user.id}
+                                        </td>
+
                                         <td className="px-4 py-4 font-medium text-gray-800">
                                             {user.email}
                                         </td>
+
                                         <td className="px-4 py-4">
                                             <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
                                                 {user.role}
                                             </span>
                                         </td>
+
                                         <td className="px-4 py-4 text-gray-500">
                                             {user.createdAt
-                                                ? new Date(user.createdAt).toLocaleString()
+                                                ? new Date(
+                                                    user.createdAt
+                                                ).toLocaleString()
                                                 : "—"}
+                                        </td>
+
+                                        <td className="px-4 py-4">
+                                            {user.role === "STUDENT" && (
+                                                <button
+                                                    onClick={() =>
+                                                        navigate(
+                                                            `/admin/users/student/${user.id}`
+                                                        )
+                                                    }
+                                                    className="font-medium text-blue-600 hover:text-blue-800"
+                                                >
+                                                    View Details
+                                                </button>
+                                            )}
                                         </td>
                                     </tr>
                                 ))}

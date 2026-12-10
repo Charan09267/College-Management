@@ -1,6 +1,7 @@
 
 import { NavLink, Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { UserPlus } from "lucide-react";
 import {
     LayoutDashboard,
     Video,
