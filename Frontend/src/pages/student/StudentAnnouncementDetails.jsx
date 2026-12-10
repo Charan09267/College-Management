@@ -2,9 +2,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Bell, Paperclip } from "lucide-react";
-import { getNotificationById } from "../../features/notifications/notificationService";
-import { downloadNotificationAttachment } from
-    "../../features/notifications/notificationService";
+import {
+    getNotificationById,
+    downloadNotificationAttachment,
+} from "../../features/notifications/notificationService";
 
 const StudentAnnouncementDetails = () => {
     const { notificationId } = useParams();
@@ -13,6 +14,7 @@ const StudentAnnouncementDetails = () => {
     const [notification, setNotification] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [downloadError, setDownloadError] = useState("");
 
     useEffect(() => {
         const fetchNotification = async () => {
@@ -34,26 +36,31 @@ const StudentAnnouncementDetails = () => {
 
         fetchNotification();
     }, [notificationId]);
+
     const handleDownload = async (attachment) => {
-    try {
-        const file = await downloadNotificationAttachment(attachment.id);
+        try {
+            setDownloadError("");
 
-        const blobUrl = window.URL.createObjectURL(file);
-        const link = document.createElement("a");
+            const file = await downloadNotificationAttachment(attachment.id);
 
-        link.href = blobUrl;
-        link.download = attachment.fileName;
+            const blobUrl = window.URL.createObjectURL(file);
+            const link = document.createElement("a");
 
-        document.body.appendChild(link);
-        link.click();
+            link.href = blobUrl;
+            link.download = attachment.fileName || "attachment";
 
-        link.remove();
-        window.URL.revokeObjectURL(blobUrl);
-    } catch (error) {
-        console.error("Attachment download failed:", error);
-        setError("Failed to download attachment.");
-    }
-};
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            window.URL.revokeObjectURL(blobUrl);
+        } catch (error) {
+            console.error("Attachment download failed:", error);
+            setDownloadError(
+                "Failed to download attachment. Please try again."
+            );
+        }
+    };
 
     if (loading) {
         return <div className="p-6">Loading announcement...</div>;
@@ -65,6 +72,7 @@ const StudentAnnouncementDetails = () => {
                 <p className="text-red-600">
                     {error || "Announcement not found."}
                 </p>
+
                 <button
                     onClick={() => navigate("/student/announcements")}
                     className="mt-4 text-blue-600"
@@ -94,11 +102,13 @@ const StudentAnnouncementDetails = () => {
                 </div>
 
                 <div className="flex flex-wrap gap-2 mb-4">
-                    <span className={`px-3 py-1 rounded-full text-sm ${
-                        notification.priority === "URGENT"
-                            ? "bg-red-100 text-red-700"
-                            : "bg-gray-100 text-gray-700"
-                    }`}>
+                    <span
+                        className={`px-3 py-1 rounded-full text-sm ${
+                            notification.priority === "URGENT"
+                                ? "bg-red-100 text-red-700"
+                                : "bg-gray-100 text-gray-700"
+                        }`}
+                    >
                         {notification.priority}
                     </span>
 
@@ -127,40 +137,48 @@ const StudentAnnouncementDetails = () => {
                 </div>
 
                 {notification.attachments?.length > 0 && (
-    <div className="border-t mt-6 pt-6">
-        <h2 className="font-semibold mb-4">Attachments</h2>
+                    <div className="border-t mt-6 pt-6">
+                        <h2 className="font-semibold mb-4">
+                            Attachments
+                        </h2>
 
-        <div className="space-y-3">
-            {notification.attachments.map((attachment) => (
-                <div
-                    key={attachment.id}
-                    className="flex items-center justify-between gap-3 p-3 bg-gray-50 rounded-lg"
-                >
-                    <div className="flex items-center gap-3 min-w-0">
-                        <Paperclip size={18} />
-
-                        <div className="min-w-0">
-                            <p className="font-medium text-gray-800 truncate">
-                                {attachment.fileName}
+                        {downloadError && (
+                            <p className="mb-3 text-sm text-red-600">
+                                {downloadError}
                             </p>
+                        )}
 
-                            <p className="text-sm text-gray-500">
-                                {attachment.contentType}
-                            </p>
+                        <div className="space-y-3">
+                            {notification.attachments.map((attachment) => (
+                                <div
+                                    key={attachment.id}
+                                    className="flex items-center justify-between gap-3 p-3 bg-gray-50 rounded-lg"
+                                >
+                                    <div className="flex items-center gap-3 min-w-0">
+                                        <Paperclip size={18} />
+
+                                        <div className="min-w-0">
+                                            <p className="font-medium text-gray-800 truncate">
+                                                {attachment.fileName}
+                                            </p>
+
+                                            <p className="text-sm text-gray-500">
+                                                {attachment.contentType}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        onClick={() => handleDownload(attachment)}
+                                        className="text-sm font-medium text-blue-600 hover:text-blue-800 shrink-0"
+                                    >
+                                        Download
+                                    </button>
+                                </div>
+                            ))}
                         </div>
                     </div>
-
-                    <button
-                        onClick={() => handleDownload(attachment)}
-                        className="text-sm font-medium text-blue-600 hover:text-blue-800 shrink-0"
-                    >
-                        Download
-                    </button>
-                </div>
-            ))}
-        </div>
-    </div>
-)}
+                )}
             </div>
         </div>
     );
