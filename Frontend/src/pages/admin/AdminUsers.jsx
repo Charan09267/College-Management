@@ -38,6 +38,7 @@ const AdminUsers = () => {
 
     return (
         <div className="space-y-6">
+
             {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -70,11 +71,17 @@ const AdminUsers = () => {
                             <p className="text-sm text-gray-500">
                                 {role}s
                             </p>
-                            <Users className="text-blue-600" size={20} />
+
+                            <Users
+                                className="text-blue-600"
+                                size={20}
+                            />
                         </div>
 
                         <p className="mt-2 text-2xl font-bold text-gray-800">
-                            {users.filter((user) => user.role === role).length}
+                            {users.filter(
+                                (user) => user.role === role
+                            ).length}
                         </p>
                     </div>
                 ))}
@@ -82,6 +89,7 @@ const AdminUsers = () => {
 
             {/* Registered Users */}
             <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                     <h2 className="font-semibold text-gray-800">
                         Registered Users ({filteredUsers.length})
@@ -121,13 +129,28 @@ const AdminUsers = () => {
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
+
                             <thead>
                                 <tr className="border-b bg-gray-50 text-gray-600">
-                                    <th className="px-4 py-3">User ID</th>
-                                    <th className="px-4 py-3">Email</th>
-                                    <th className="px-4 py-3">Role</th>
-                                    <th className="px-4 py-3">Created At</th>
-                                    <th className="px-4 py-3">Action</th>
+                                    <th className="px-4 py-3">
+                                        User ID
+                                    </th>
+
+                                    <th className="px-4 py-3">
+                                        Email
+                                    </th>
+
+                                    <th className="px-4 py-3">
+                                        Role
+                                    </th>
+
+                                    <th className="px-4 py-3">
+                                        Created At
+                                    </th>
+
+                                    <th className="px-4 py-3">
+                                        Action
+                                    </th>
                                 </tr>
                             </thead>
 
@@ -160,11 +183,12 @@ const AdminUsers = () => {
                                         </td>
 
                                         <td className="px-4 py-4">
-                                            {user.role === "STUDENT" && (
+                                            {(user.role === "STUDENT" ||
+                                                user.role === "TEACHER") && (
                                                 <button
                                                     onClick={() =>
                                                         navigate(
-                                                            `/admin/users/student/${user.id}`
+                                                            `/admin/users/${user.role.toLowerCase()}/${user.id}`
                                                         )
                                                     }
                                                     className="font-medium text-blue-600 hover:text-blue-800"
@@ -176,6 +200,7 @@ const AdminUsers = () => {
                                     </tr>
                                 ))}
                             </tbody>
+
                         </table>
                     </div>
                 )}

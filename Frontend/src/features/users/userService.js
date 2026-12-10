@@ -23,3 +23,7 @@ export const getStudentUserById = async (id) => {
     const response = await api.get(`/api/v1/admin/users/student/${id}`);
     return response.data;
 };
+export const getTeacherUserById = async (id) => {
+    const response = await api.get(`/api/v1/admin/users/teacher/${id}`);
+    return response.data;
+};

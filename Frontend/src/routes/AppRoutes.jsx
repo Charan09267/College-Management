@@ -9,6 +9,7 @@ import AdminCreateAnnouncement from "../pages/admin/CreateAnnouncement";
 import AdminUsers from "../pages/admin/AdminUsers";
 import CreateUser from "../pages/admin/CreateUser";
 import StudentDetails from "../pages/admin/StudentDetails";
+import TeacherDetails from "../pages/admin/TeacherDetails";
 
 import TeacherDashboard from "../pages/teacher/TeacherDashboard";
 import TeacherAnnouncements from "../pages/teacher/TeacherAnnouncements";
@@ -115,7 +116,8 @@ const AppRoutes = () => {
                             element={<AdminUsers />}
                         />
                         <Route path="users/student/:id" element={<StudentDetails />} />
-                        
+                        <Route path="users/teacher/:id" element={<TeacherDetails />} />
+
                         <Route
                             path="/admin/users/create"
                             element={<CreateUser />}
