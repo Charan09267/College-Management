@@ -3,8 +3,10 @@ package com.CollegeHub.admin.AdminService;
 import com.CollegeHub.admin.dto.UserCreateResponse;
 import com.CollegeHub.admin.entity.Branch;
 import com.CollegeHub.admin.entity.Role;
+import com.CollegeHub.exception.ResourceNotFoundException;
 import com.CollegeHub.student.dto.StudentDetailsDTO.StudentInfoRequest;
 import com.CollegeHub.student.dto.StudentDetailsDTO.StudentInfoResponse;
+import com.CollegeHub.teacher.dto.TeacherDetailsResponse;
 import com.CollegeHub.teacher.dto.TeacherInfoRequest;
 import com.CollegeHub.teacher.dto.TeacherInfoResponse;
 import com.CollegeHub.admin.dto.UserCreateRequest;
@@ -219,5 +221,40 @@ public class AdminServiceImpl implements AdminService {
                 .map(String::trim)
                 .filter(name -> !name.isEmpty())
                 .collect(Collectors.joining(" "));
+    }
+
+    @Override
+    public ResponseEntity<TeacherDetailsResponse> getTeacherUserById(Long id) {
+
+        Users user = userRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        TeacherInfo teacher = teacherInfoRepo.findByUserId(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Teacher profile not found"));
+
+        TeacherDetailsResponse response = new TeacherDetailsResponse();
+
+        response.setUserId(user.getId());
+        response.setEmail(user.getEmail());
+
+        response.setName(
+                Stream.of(
+                                teacher.getFirstName(),
+                                teacher.getMiddleName(),
+                                teacher.getLastName()
+                        )
+                        .filter(name -> name != null && !name.isBlank())
+                        .collect(Collectors.joining(" "))
+        );
+
+        response.setTeacherId(teacher.getTeacherId());
+        response.setDepartment(teacher.getDepartment().name());
+        response.setDesignation(teacher.getDesignation());
+        response.setAssignedSubjects(teacher.getAssignedSubjects());
+        response.setAssignedClasses(teacher.getAssignedClasses());
+
+        return ResponseEntity.ok(response);
     }
 }

@@ -1,6 +1,7 @@
 package com.CollegeHub.teacher.dto;
 
 
+import com.CollegeHub.teacher.entity.AssignedClass;
 import lombok.Data;
 import java.util.List;
 
@@ -8,16 +9,11 @@ import java.util.List;
 public class TeacherDetailsResponse {
 
     private Long userId;
-
-    private String email;
-
-    private String role;
-
     private String name;
-
+    private String email;
+    private String teacherId;
     private String department;
-
     private String designation;
-
     private List<String> assignedSubjects;
+    private List<AssignedClass> assignedClasses;
 }

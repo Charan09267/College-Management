@@ -4,6 +4,7 @@ import com.CollegeHub.admin.dto.UserCreateRequest;
 import com.CollegeHub.student.dto.StudentDetailsDTO.StudentInfoRequest;
 import com.CollegeHub.student.dto.StudentDetailsDTO.StudentInfoResponse;
 import com.CollegeHub.student.dto.StudentDetailsUpdateDTO.UpdateResponse;
+import com.CollegeHub.teacher.dto.TeacherDetailsResponse;
 import com.CollegeHub.teacher.dto.TeacherInfoRequest;
 import com.CollegeHub.teacher.dto.TeacherInfoResponse;
 import com.CollegeHub.admin.dto.UserCreateResponse;
@@ -63,6 +64,12 @@ public class AdminUserController {
     @PutMapping("users/{id}")
     public ResponseEntity<UpdateResponse> updateStudent(){
         return null;
+    }
+
+    @GetMapping("users/teacher/{id}")
+    public ResponseEntity<TeacherDetailsResponse> getTeacherUserById(
+            @PathVariable Long id) {
+        return adminService.getTeacherUserById(id);
     }
 
 }
