@@ -26,13 +26,14 @@ import AdminEditAnnouncement from "../pages/admin/EditAnnouncement";
 import AuthLayout from "../components/layout/AuthLayout";
 import DashboardLayout from "../components/layout/DashboardLayout";
 import TeacherRecordings from "../pages/teacher/TeacherRecordings";
-
+import TeacherProfile from "../pages/teacher/TeacherProfile";
 import Login from "../pages/auth/Login";
 import StudentDashboard from "../pages/student/StudentDashboard";
 
 import AdminCreateAnnouncement from "../pages/admin/CreateAnnouncement";
 
 import EditAnnouncement from "../pages/teacher/EditAnnouncement";
+import StudentProfile from "../pages/student/StudentProfile";
 
 const AppRoutes = () => {
     return (
@@ -84,6 +85,7 @@ const AppRoutes = () => {
             path="/teacher/recordings"
             element={<TeacherRecordings />}
         />
+        <Route path="profile" element={<TeacherProfile />} />
         <Route
     path="/teacher/announcements/:notificationId/edit"
     element={<EditAnnouncement />}
