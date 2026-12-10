@@ -18,7 +18,7 @@ import AnnouncementDetails from "../pages/teacher/AnnouncementDetails";
 import StudentAnnouncements from "../pages/student/StudentAnnouncements";
 
 import TeacherDashboard from "../pages/teacher/TeacherDashboard";
-
+import AdminUsers from "../pages/admin/AdminUsers";
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
 
@@ -121,6 +121,7 @@ const AppRoutes = () => {
     element={<AdminAnnouncementDetails />}
 />
                         <Route path="announcements" element={<AdminAnnouncements />} />
+                        <Route path="users" element={<AdminUsers />} />
                         <Route
     path="/admin/announcements/create"
     element={<AdminCreateAnnouncement />}
