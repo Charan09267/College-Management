@@ -1,16 +1,18 @@
 
 import { NavLink, Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { UserPlus } from "lucide-react";
+
 import {
     LayoutDashboard,
     Video,
     Megaphone,
     UserCircle,
-    Bell,
     Menu,
+    UserPlus,
 } from "lucide-react";
+
 import LogoutButton from "../common/LogoutButton";
+import NotificationBell from "../../features/notifications/NotificationBell";
 
 const navigation = {
     STUDENT: [
@@ -19,6 +21,7 @@ const navigation = {
         { name: "Announcements", path: "announcements", icon: Megaphone },
         { name: "Profile", path: "profile", icon: UserCircle },
     ],
+
     TEACHER: [
         { name: "Dashboard", path: "dashboard", icon: LayoutDashboard },
         { name: "Recordings", path: "recordings", icon: Video },
@@ -30,13 +33,18 @@ const navigation = {
         },
         { name: "Profile", path: "profile", icon: UserCircle },
     ],
+
     ADMIN: [
-    { name: "Dashboard", path: "dashboard", icon: LayoutDashboard },
-    { name: "Users", path: "users", icon: UserCircle },
-    { name: "Create User", path: "users/create", icon: UserPlus },
-    { name: "Announcements", path: "announcements", icon: Megaphone },
-    { name: "Create Announcement", path: "announcements/create", icon: Megaphone },
-],
+        { name: "Dashboard", path: "dashboard", icon: LayoutDashboard },
+        { name: "Users", path: "users", icon: UserCircle },
+        { name: "Create User", path: "users/create", icon: UserPlus },
+        { name: "Announcements", path: "announcements", icon: Megaphone },
+        {
+            name: "Create Announcement",
+            path: "announcements/create",
+            icon: Megaphone,
+        },
+    ],
 };
 
 const DashboardLayout = () => {
@@ -87,7 +95,7 @@ const DashboardLayout = () => {
                 </div>
             </aside>
 
-            {/* Main area */}
+            {/* Main Area */}
             <div className="flex-1 min-w-0">
 
                 {/* Header */}
@@ -97,22 +105,23 @@ const DashboardLayout = () => {
                     </button>
 
                     <div className="flex items-center gap-5">
-                        <button className="relative text-gray-600">
-                            <Bell size={22} />
-                        </button>
+
+                        <NotificationBell />
 
                         <div className="text-right">
                             <p className="text-sm font-semibold">
                                 {user?.email}
                             </p>
+
                             <p className="text-xs text-gray-500">
                                 {role}
                             </p>
                         </div>
+
                     </div>
                 </header>
 
-                {/* Page content */}
+                {/* Page Content */}
                 <main className="p-6">
                     <Outlet />
                 </main>
