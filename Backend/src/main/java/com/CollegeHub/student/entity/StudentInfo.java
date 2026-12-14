@@ -37,10 +37,9 @@ public class StudentInfo {
 
     private String profileImageUrl;
 
-    private String branch;
 
     @Enumerated(EnumType.STRING)
-    private Branch department;
+    private Branch branch;
 
     private Integer year;
 

@@ -36,9 +36,9 @@ public class StudentServiceImpl implements StudentService {
         response.setEmail(user.getEmail());
         response.setRole( user.getRole().name() );
 
-        response.setName(student.getFirstName());
+        response.setName(student.getFirstName() + " " + student.getMiddleName() + " " + student.getLastName());
         response.setRollNumber(student.getRollNumber());
-        response.setBranch(student.getBranch());
+        response.setBranch(student.getBranch().name());
         response.setYear( String.valueOf(student.getYear()) );
 
         return response;

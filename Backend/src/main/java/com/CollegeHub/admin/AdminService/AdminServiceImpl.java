@@ -91,10 +91,8 @@ public class AdminServiceImpl implements AdminService {
         studentInfo.setLastName(request.getLastName());
         studentInfo.setRollNumber(request.getRollNumber());
         studentInfo.setProfileImageUrl(request.getProfileImageUrl());
-        studentInfo.setBranch(request.getBranch());
-        studentInfo.setDepartment(Branch.valueOf(
-                request.getDepartment().trim().toUpperCase()
-        ));
+        studentInfo.setBranch(Branch.valueOf( request.getBranch()));
+
         studentInfo.setYear(request.getYear());
         studentInfo.setSection(request.getSection());
         studentInfo.setBatch(request.getBatch());
@@ -111,7 +109,7 @@ public class AdminServiceImpl implements AdminService {
                 studentInfo.getLastName()
         ));
         response.setRollNumber(studentInfo.getRollNumber());
-        response.setBranch(studentInfo.getBranch());
+        response.setBranch(studentInfo.getBranch().name());
         response.setYear(studentInfo.getYear());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -201,7 +199,7 @@ public class AdminServiceImpl implements AdminService {
         ));
         response.setYear(String.valueOf(studentInfo.getYear()));
         response.setRollNumber(studentInfo.getRollNumber());
-        response.setBranch(studentInfo.getBranch());
+        response.setBranch(studentInfo.getBranch().name());
 
         return ResponseEntity.ok(response);
     }

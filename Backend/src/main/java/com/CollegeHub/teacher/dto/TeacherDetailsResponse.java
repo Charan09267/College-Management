@@ -11,6 +11,7 @@ public class TeacherDetailsResponse {
     private Long userId;
     private String name;
     private String email;
+    private String role;
     private String teacherId;
     private String department;
     private String designation;

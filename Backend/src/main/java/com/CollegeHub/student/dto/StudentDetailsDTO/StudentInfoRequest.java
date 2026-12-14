@@ -19,7 +19,6 @@ public class StudentInfoRequest {
 
         private String branch;
 
-        private String department;
 
         private Integer year;
 
