@@ -128,6 +128,7 @@ public class AdminServiceImpl implements AdminService {
         }
 
         if (teacherInfoRepo.existsByTeacherId(request.getTeacherId())) {
+            System.out.println("Teacher id already exists for another user."+teacherInfoRepo.existsByTeacherId(request.getTeacherId()));
             return ResponseEntity.badRequest().build();
         }
 
@@ -171,6 +172,7 @@ public class AdminServiceImpl implements AdminService {
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+
     }
 
     @Override

@@ -109,12 +109,7 @@
 			<scope>test</scope>
 		</dependency>
 
-		<!-- MongoDB Tests -->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-mongodb-test</artifactId>
-			<scope>test</scope>
-		</dependency>
+
 
 		<!-- Security Tests -->
 		<dependency>
