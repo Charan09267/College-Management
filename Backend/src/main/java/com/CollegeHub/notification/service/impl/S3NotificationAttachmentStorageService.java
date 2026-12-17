@@ -12,6 +12,7 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -68,7 +69,20 @@ public class S3NotificationAttachmentStorageService
 
             return key;
 
-        } catch (IOException | SdkException exception) {
+        } catch (S3Exception exception) {
+
+            System.err.println("S3 Error Code: " + exception.awsErrorDetails().errorCode());
+            System.err.println("S3 Error Message: " + exception.awsErrorDetails().errorMessage());
+            System.err.println("HTTP Status Code: " + exception.statusCode());
+
+            throw new IllegalStateException(
+                    "S3 upload failed: " + exception.awsErrorDetails().errorMessage(),
+                    exception
+            );
+
+        } catch (SdkException | IOException exception) {
+
+            exception.printStackTrace();
 
             throw new IllegalStateException(
                     "Failed to upload notification attachment to S3",

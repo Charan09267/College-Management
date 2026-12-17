@@ -41,7 +41,6 @@ public class AdminUserController {
     }
     @PostMapping("users/student")
     public ResponseEntity<StudentInfoResponse> addStudentInfo(@RequestBody StudentInfoRequest request){
-        System.out.println("Entered the controller / student");
         return adminService.addStudentInfo(request);
     }
 
