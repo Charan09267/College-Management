@@ -35,10 +35,6 @@ public class AdminUserController {
         return adminService.createUser(request);
     }
 
-    @GetMapping("/welcome")
-    public ResponseEntity<String> welcomeMessage(){
-        return new ResponseEntity<>("Welcomme to my web ",HttpStatus.OK);
-    }
     @PostMapping("users/student")
     public ResponseEntity<StudentInfoResponse> addStudentInfo(@RequestBody StudentInfoRequest request){
         return adminService.addStudentInfo(request);
