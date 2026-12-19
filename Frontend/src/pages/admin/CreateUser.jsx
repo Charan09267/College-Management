@@ -39,7 +39,8 @@ const initialForm = {
     department: "",
     year: "",
     section: "",
-    batch: "",
+    batchStartYear: "",
+    batchEndYear: "",
     rollNumber: "",
     teacherId: "",
     designation: "",
@@ -50,7 +51,8 @@ const emptyAssignedClass = {
     branch: "",
     year: "",
     section: "",
-    batch: "",
+    batchStartYear: "",
+    batchEndYear: "",
 };
 
 const CreateUser = () => {
@@ -102,13 +104,78 @@ const CreateUser = () => {
         );
     };
 
+    // Format batch as a string
+    const formatBatch = (startYear, endYear) => {
+        return `${startYear}-${endYear}`;
+    };
+
+    // Validate batch years
+    const isValidBatch = (startYear, endYear) => {
+        const start = Number(startYear);
+        const end = Number(endYear);
+
+        return (
+            startYear &&
+            endYear &&
+            start >= 2000 &&
+            end <= 2100 &&
+            end > start
+        );
+    };
+
     // Submit form
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        setLoading(true);
         setError("");
         setSuccess("");
+
+        // Student batch validation
+        if (form.role === "STUDENT") {
+            if (
+                !isValidBatch(
+                    form.batchStartYear,
+                    form.batchEndYear
+                )
+            ) {
+                setError(
+                    "Please select a valid batch. End year must be greater than start year."
+                );
+                return;
+            }
+        }
+
+        // Teacher assigned class batch validation
+        if (form.role === "TEACHER") {
+            for (let i = 0; i < assignedClasses.length; i++) {
+                const item = assignedClasses[i];
+
+                const hasStartYear = Boolean(item.batchStartYear);
+                const hasEndYear = Boolean(item.batchEndYear);
+
+                if (hasStartYear !== hasEndYear) {
+                    setError(
+                        `Please provide both batch start and end years for Class ${i + 1}.`
+                    );
+                    return;
+                }
+
+                if (
+                    hasStartYear &&
+                    !isValidBatch(
+                        item.batchStartYear,
+                        item.batchEndYear
+                    )
+                ) {
+                    setError(
+                        `Invalid batch years for Class ${i + 1}. End year must be greater than start year.`
+                    );
+                    return;
+                }
+            }
+        }
+
+        setLoading(true);
 
         let createdUserId = null;
 
@@ -139,10 +206,14 @@ const CreateUser = () => {
                     profileImageUrl:
                         form.profileImageUrl.trim() || null,
                     branch: form.branch,
-                    department: form.department.trim(),
                     year: Number(form.year),
                     section: form.section.trim(),
-                    batch: form.batch.trim(),
+
+                    // Example: "2023-2027"
+                    batch: formatBatch(
+                        form.batchStartYear,
+                        form.batchEndYear
+                    ),
                 });
             }
 
@@ -156,7 +227,16 @@ const CreateUser = () => {
                             ? Number(item.year)
                             : null,
                         section: item.section.trim() || null,
-                        batch: item.batch.trim() || null,
+
+                        // Example: "2023-2027"
+                        batch:
+                            item.batchStartYear &&
+                            item.batchEndYear
+                                ? formatBatch(
+                                      item.batchStartYear,
+                                      item.batchEndYear
+                                  )
+                                : null,
                     }));
 
                 await createTeacherProfile({
@@ -253,14 +333,82 @@ const CreateUser = () => {
                 </option>
 
                 {options.map((option) => (
-                    <option
-                        key={option}
-                        value={option}
-                    >
+                    <option key={option} value={option}>
                         {option}
                     </option>
                 ))}
             </select>
+        </div>
+    );
+
+    // Reusable batch year selector
+    const renderBatchFields = (
+        values,
+        onChange,
+        required = false
+    ) => (
+        <div className="sm:col-span-2">
+            <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                Batch {required && "*"}
+            </label>
+
+            <div className="grid grid-cols-2 gap-3">
+                <div>
+                    <label className="mb-1 block text-xs text-gray-500">
+                        Start Year
+                    </label>
+
+                    <input
+                        type="number"
+                        min="2000"
+                        max="2100"
+                        placeholder="2023"
+                        value={values.batchStartYear}
+                        onChange={(e) =>
+                            onChange(
+                                "batchStartYear",
+                                e.target.value
+                            )
+                        }
+                        required={required}
+                        className={inputClass}
+                    />
+                </div>
+
+                <div>
+                    <label className="mb-1 block text-xs text-gray-500">
+                        End Year
+                    </label>
+
+                    <input
+                        type="number"
+                        min="2000"
+                        max="2100"
+                        placeholder="2027"
+                        value={values.batchEndYear}
+                        onChange={(e) =>
+                            onChange(
+                                "batchEndYear",
+                                e.target.value
+                            )
+                        }
+                        required={required}
+                        className={inputClass}
+                    />
+                </div>
+            </div>
+
+            {values.batchStartYear && values.batchEndYear && (
+                <p className="mt-2 text-xs text-gray-500">
+                    Batch value:{" "}
+                    <span className="font-medium text-gray-700">
+                        {formatBatch(
+                            values.batchStartYear,
+                            values.batchEndYear
+                        )}
+                    </span>
+                </p>
+            )}
         </div>
     );
 
@@ -307,13 +455,11 @@ const CreateUser = () => {
 
                 {/* Account Details */}
                 <section className="space-y-4">
-
                     <h2 className="font-semibold text-gray-800">
                         Account Details
                     </h2>
 
                     <div className="grid gap-4 sm:grid-cols-2">
-
                         {renderInput(
                             "Email",
                             "email",
@@ -352,18 +498,15 @@ const CreateUser = () => {
                                 </option>
                             </select>
                         </div>
-
                     </div>
                 </section>
 
                 {/* Student / Teacher Profile */}
                 {form.role !== "ADMIN" && (
                     <>
-
                         <div className="border-t border-gray-200" />
 
                         <section className="space-y-4">
-
                             <h2 className="font-semibold text-gray-800">
                                 {form.role === "STUDENT"
                                     ? "Student Profile"
@@ -371,7 +514,6 @@ const CreateUser = () => {
                             </h2>
 
                             <div className="grid gap-4 sm:grid-cols-2">
-
                                 {renderInput(
                                     "First Name",
                                     "firstName",
@@ -394,16 +536,12 @@ const CreateUser = () => {
                                     "profileImageUrl"
                                 )}
 
-                                {renderInput(
-                                    "Department",
-                                    "department",
-                                    true
-                                )}
+                                {form.role === "TEACHER" &&
+    renderInput("Department", "department", true)}
 
                                 {/* Student Fields */}
                                 {form.role === "STUDENT" ? (
                                     <>
-
                                         {renderInput(
                                             "Roll Number",
                                             "rollNumber",
@@ -430,18 +568,19 @@ const CreateUser = () => {
                                             true
                                         )}
 
-                                        {renderInput(
-                                            "Batch",
-                                            "batch",
+                                        {renderBatchFields(
+                                            form,
+                                            (field, value) =>
+                                                setForm((previous) => ({
+                                                    ...previous,
+                                                    [field]: value,
+                                                })),
                                             true
                                         )}
-
                                     </>
                                 ) : (
-
                                     /* Teacher Fields */
                                     <>
-
                                         {renderInput(
                                             "Teacher ID",
                                             "teacherId",
@@ -456,7 +595,6 @@ const CreateUser = () => {
                                         )}
 
                                         <div className="sm:col-span-2">
-
                                             <label className="mb-1.5 block text-sm font-medium text-gray-700">
                                                 Assigned Subjects *
                                             </label>
@@ -473,25 +611,19 @@ const CreateUser = () => {
                                             <p className="mt-1 text-xs text-gray-500">
                                                 Separate subjects with commas.
                                             </p>
-
                                         </div>
-
                                     </>
                                 )}
-
                             </div>
                         </section>
 
                         {/* Teacher Assigned Classes */}
                         {form.role === "TEACHER" && (
                             <>
-
                                 <div className="border-t border-gray-200" />
 
                                 <section className="space-y-4">
-
                                     <div className="flex items-center justify-between">
-
                                         <h2 className="font-semibold text-gray-800">
                                             Assigned Classes
                                         </h2>
@@ -503,7 +635,6 @@ const CreateUser = () => {
                                         >
                                             + Add Class
                                         </button>
-
                                     </div>
 
                                     {assignedClasses.map((item, index) => (
@@ -511,9 +642,7 @@ const CreateUser = () => {
                                             key={index}
                                             className="grid gap-3 rounded-lg border border-gray-200 p-4 sm:grid-cols-2"
                                         >
-
                                             <div className="flex items-center justify-between sm:col-span-2">
-
                                                 <p className="text-sm font-medium text-gray-700">
                                                     Class {index + 1}
                                                 </p>
@@ -529,89 +658,100 @@ const CreateUser = () => {
                                                         Remove
                                                     </button>
                                                 )}
-
                                             </div>
 
-                                            {[
-                                                ["branch", "Branch"],
-                                                ["year", "Year"],
-                                                ["section", "Section"],
-                                                ["batch", "Batch"],
-                                            ].map(([field, label]) => (
+                                            {/* Branch */}
+                                            <div>
+                                                <label className="mb-1 block text-sm text-gray-600">
+                                                    Branch
+                                                </label>
 
-                                                <div key={field}>
+                                                <select
+                                                    value={item.branch}
+                                                    onChange={(e) =>
+                                                        handleAssignedClassChange(
+                                                            index,
+                                                            "branch",
+                                                            e.target.value
+                                                        )
+                                                    }
+                                                    className={inputClass}
+                                                >
+                                                    <option value="">
+                                                        Select Branch
+                                                    </option>
 
-                                                    <label className="mb-1 block text-sm text-gray-600">
-                                                        {label}
-                                                    </label>
-
-                                                    {field === "branch" ? (
-
-                                                        <select
-                                                            value={item[field]}
-                                                            onChange={(e) =>
-                                                                handleAssignedClassChange(
-                                                                    index,
-                                                                    field,
-                                                                    e.target.value
-                                                                )
-                                                            }
-                                                            className={inputClass}
+                                                    {BRANCHES.map((branch) => (
+                                                        <option
+                                                            key={branch}
+                                                            value={branch}
                                                         >
-                                                            <option value="">
-                                                                Select Branch
-                                                            </option>
+                                                            {branch}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
 
-                                                            {BRANCHES.map((branch) => (
-                                                                <option
-                                                                    key={branch}
-                                                                    value={branch}
-                                                                >
-                                                                    {branch}
-                                                                </option>
-                                                            ))}
+                                            {/* Year */}
+                                            <div>
+                                                <label className="mb-1 block text-sm text-gray-600">
+                                                    Year
+                                                </label>
 
-                                                        </select>
+                                                <input
+                                                    type="number"
+                                                    value={item.year}
+                                                    onChange={(e) =>
+                                                        handleAssignedClassChange(
+                                                            index,
+                                                            "year",
+                                                            e.target.value
+                                                        )
+                                                    }
+                                                    className={inputClass}
+                                                />
+                                            </div>
 
-                                                    ) : (
+                                            {/* Section */}
+                                            <div>
+                                                <label className="mb-1 block text-sm text-gray-600">
+                                                    Section
+                                                </label>
 
-                                                        <input
-                                                            type={
-                                                                field === "year"
-                                                                    ? "number"
-                                                                    : "text"
-                                                            }
-                                                            value={item[field]}
-                                                            onChange={(e) =>
-                                                                handleAssignedClassChange(
-                                                                    index,
-                                                                    field,
-                                                                    e.target.value
-                                                                )
-                                                            }
-                                                            className={inputClass}
-                                                        />
+                                                <input
+                                                    type="text"
+                                                    value={item.section}
+                                                    onChange={(e) =>
+                                                        handleAssignedClassChange(
+                                                            index,
+                                                            "section",
+                                                            e.target.value
+                                                        )
+                                                    }
+                                                    className={inputClass}
+                                                />
+                                            </div>
 
-                                                    )}
-
-                                                </div>
-
-                                            ))}
-
+                                            {/* Batch */}
+                                            {renderBatchFields(
+                                                item,
+                                                (field, value) =>
+                                                    handleAssignedClassChange(
+                                                        index,
+                                                        field,
+                                                        value
+                                                    )
+                                            )}
                                         </div>
                                     ))}
-
                                 </section>
-
                             </>
                         )}
-
                     </>
                 )}
 
                 {/* Submit Button */}
                 <div className="flex justify-end border-t border-gray-200 pt-5">
-
                     <button
                         type="submit"
                         disabled={loading}
@@ -621,9 +761,7 @@ const CreateUser = () => {
                             ? "Creating..."
                             : "Create User"}
                     </button>
-
                 </div>
-
             </form>
         </div>
     );
